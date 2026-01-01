@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本 FIRE 倒计时</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400&family=Noto+Sans+JP:wght@100;200;300&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 日本传统色 */
+            --walnut: #947A6D;      /* 胡桃色 */
+            --ink: #313131;         /* 墨色 */
+            --paper: #F7F6F2;       /* 纸色 */
+            --paper-dark: #E8E6E0;  /* 深纸色 */
+        }
+
+        body {
+            font-family: 'Noto Sans JP', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            font-weight: 200;
+            background: var(--paper);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        /* 京都背景层 */
+        .background-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(49, 49, 49, 0.2), rgba(49, 49, 49, 0.2)),
+                url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: grayscale(30%) brightness(0.7);
+        }
+
+        /* 毛玻璃蒙版 */
+        .backdrop-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(49, 49, 49, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1;
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 30px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 主标题 */
+        .main-title {
+            font-family: 'Noto Serif JP', 'Source Han Serif CN', serif;
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 300;
+            color: var(--ink);
+            margin-bottom: 80px;
+            letter-spacing: 8px;
+            text-align: center;
+            line-height: 1.4;
+            opacity: 0.95;
+        }
+
+        /* 倒计时容器 */
+        .countdown-section {
+            width: 100%;
+            margin-bottom: 100px;
+            text-align: center;
+        }
+
+        .countdown-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .countdown-value {
+            font-family: 'Noto Serif JP', serif;
+            font-size: clamp(36px, 6vw, 80px);
+            font-weight: 200;
+            color: var(--ink);
+            line-height: 1.2;
+            opacity: 0.9;
+            letter-spacing: 2px;
+        }
+
+        .countdown-unit {
+            font-size: clamp(10px, 1.5vw, 14px);
+            color: var(--walnut);
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .countdown-separator {
+            font-family: 'Noto Serif JP', serif;
+            font-size: clamp(36px, 6vw, 80px);
+            font-weight: 200;
+            color: var(--walnut);
+            opacity: 0.3;
+            line-height: 1.2;
+        }
+
+        .countdown-label {
+            font-size: clamp(14px, 2vw, 18px);
+            color: var(--walnut);
+            letter-spacing: 6px;
+            font-weight: 300;
+            margin-top: 20px;
+        }
+
+        /* 财务信息容器 */
+        .finance-section {
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 60px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .finance-card {
+            background: rgba(247, 246, 242, 0.85);
+            border: 1px solid rgba(148, 122, 109, 0.15);
+            border-radius: 2px;
+            padding: 50px 40px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 24px rgba(49, 49, 49, 0.08);
+        }
+
+        .finance-title {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 20px;
+            font-weight: 300;
+            color: var(--ink);
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+            text-align: center;
+            opacity: 0.8;
+        }
+
+        /* 进度条容器 */
+        .progress-section {
+            margin-bottom: 40px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--walnut);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .progress-label {
+            opacity: 0.7;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 2px;
+            background: rgba(148, 122, 109, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--walnut);
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 100%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* 资产信息 */
+        .asset-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .asset-item {
+            text-align: center;
+        }
+
+        .asset-label {
+            font-size: 12px;
+            color: var(--walnut);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .asset-value {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--ink);
+            letter-spacing: 2px;
+        }
+
+        /* 输入区域 */
+        .input-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(148, 122, 109, 0.15);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            color: var(--walnut);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            font-family: 'Noto Sans JP', sans-serif;
+            font-weight: 300;
+            border: 1px solid rgba(148, 122, 109, 0.2);
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--ink);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--walnut);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 8px rgba(148, 122, 109, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+
+            .finance-card {
+                padding: 40px 30px;
+            }
+
+            .asset-info {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .countdown-display {
+                gap: 10px;
+            }
+
+            .countdown-item {
+                min-width: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 京都背景 -->
+    <div class="background-layer"></div>
+    
+    <!-- 毛玻璃蒙版 -->
+    <div class="backdrop-overlay"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 主标题 -->
+        <h1 class="main-title">京都退休倒计时</h1>
+
+        <!-- 倒计时显示 -->
+        <div class="countdown-section">
+            <div class="countdown-display" id="countdownDisplay">
+                <div class="countdown-item">
+                    <div class="countdown-value" id="years">00</div>
+                    <div class="countdown-unit">年</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="months">00</div>
+                    <div class="countdown-unit">月</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="days">00</div>
+                    <div class="countdown-unit">日</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="hours">00</div>
+                    <div class="countdown-unit">时</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="minutes">00</div>
+                    <div class="countdown-unit">分</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="seconds">00</div>
+                    <div class="countdown-unit">秒</div>
+                </div>
+            </div>
+            <div class="countdown-label">距离自由</div>
+        </div>
+
+        <!-- 财务信息 -->
+        <div class="finance-section" id="financeSection">
+            <div class="finance-card">
+                <div class="finance-title">资产进度</div>
+                
+                <!-- 进度条 -->
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span class="progress-label" id="currentAssetLabel">当前资产</span>
+                        <span class="progress-label" id="targetAssetLabel">目标资产</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <!-- 资产信息 -->
+                <div class="asset-info">
+                    <div class="asset-item">
+                        <div class="asset-label">当前资产 (RMB)</div>
+                        <div class="asset-value" id="currentAssetValue">¥0</div>
+                    </div>
+                    <div class="asset-item">
+                        <div class="asset-label">目标资产 (RMB)</div>
+                        <div class="asset-value" id="targetAssetValue">¥5,000,000</div>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="input-section">
+                    <div class="input-group">
+                        <label class="input-label">当前资产 (RMB)</label>
+                        <input type="number" class="input-field" id="principalInput" placeholder="输入当前资产" min="0" step="1000">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 配置常量 ====================
+        const CONFIG = {
+            // 退休目标日期
+            RETIREMENT_DATE: new Date('2040-01-01T00:00:00'),
+            
+            // 财务目标（人民币）
+            TARGET_AMOUNT_RMB: 5000000,  // 500万人民币
+            
+            // 本地存储键名
+            STORAGE_KEYS: {
+                PRINCIPAL: 'fire_principal'
+            }
+        };
+
+        // ==================== 状态管理 ====================
+        let state = {
+            principal: 0           // 当前资产（人民币）
+        };
+
+
+        // ==================== 格式化函数 ====================
+        function formatCurrency(amount) {
+            return '¥' + amount.toLocaleString('zh-CN', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('zh-CN');
+        }
+
+        // ==================== 倒计时更新 ====================
+        function updateCountdown() {
+            const now = new Date();
+            const diff = CONFIG.RETIREMENT_DATE - now;
+
+            if (diff <= 0) {
+                document.getElementById('years').textContent = '00';
+                document.getElementById('months').textContent = '00';
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+            const months = Math.floor((diff % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24 * 30.44));
+            const days = Math.floor((diff % (1000 * 60 * 60 * 24 * 30.44)) / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('years').textContent = String(years).padStart(2, '0');
+            document.getElementById('months').textContent = String(months).padStart(2, '0');
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // ==================== 财务信息更新 ====================
+        function updateFinanceDisplay() {
+            const percentage = Math.min((state.principal / CONFIG.TARGET_AMOUNT_RMB) * 100, 100);
+
+            // 更新资产显示
+            document.getElementById('currentAssetValue').textContent = formatCurrency(state.principal);
+            document.getElementById('targetAssetValue').textContent = formatCurrency(CONFIG.TARGET_AMOUNT_RMB);
+
+            // 更新进度条
+            document.getElementById('progressBar').style.width = percentage + '%';
+
+            // 保存数据
+            saveData();
+        }
+
+        // ==================== 本地存储 ====================
+        function loadData() {
+            const savedPrincipal = localStorage.getItem(CONFIG.STORAGE_KEYS.PRINCIPAL);
+
+            if (savedPrincipal) {
+                state.principal = parseFloat(savedPrincipal) || 0;
+                document.getElementById('principalInput').value = state.principal || '';
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(CONFIG.STORAGE_KEYS.PRINCIPAL, state.principal.toString());
+        }
+
+        // ==================== 事件监听 ====================
+
+        document.getElementById('principalInput').addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value) || 0;
+            if (value >= 0) {
+                state.principal = value;
+                updateFinanceDisplay();
+            }
+        });
+
+        // ==================== 初始化 ====================
+        function init() {
+            loadData();
+            updateCountdown();
+            updateFinanceDisplay();
+            
+            // 每秒更新倒计时
+            setInterval(updateCountdown, 1000);
+        }
+
+        // 确保DOM加载完成后再初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
